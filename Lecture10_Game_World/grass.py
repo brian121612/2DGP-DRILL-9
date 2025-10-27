@@ -23,3 +23,4 @@ class Grass2:
 
     def update(self):
         pass
+
