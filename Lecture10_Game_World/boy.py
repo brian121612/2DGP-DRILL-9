@@ -1,5 +1,7 @@
 from pico2d import load_image, get_time
 from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT
+from ball import Ball
+import game_world
 
 from state_machine import StateMachine
 
@@ -40,6 +42,8 @@ class Idle:
 
 
     def exit(self, e):
+        if space_down(e):
+            self.boy.fire_ball()
         pass
 
     def do(self):
@@ -91,6 +95,8 @@ class Run:
             self.boy.dir = self.boy.face_dir = -1
 
     def exit(self, e):
+        if space_down(e):
+            self.boy.fire_ball()
         pass
 
     def do(self):
@@ -111,7 +117,7 @@ class Run:
 
 class Boy:
     def __init__(self):
-        self.x, self.y = 400, 90
+        self.x, self.y = 400, 0
         self.frame = 0
         self.face_dir = 1
         self.dir = 0
@@ -124,8 +130,8 @@ class Boy:
             self.IDLE,
             {
                 self.SLEEP : {space_down: self.IDLE},
-                self.IDLE : {time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, right_up: self.RUN, left_up: self.RUN},
-                self.RUN : {right_up: self.IDLE, left_up: self.IDLE, right_down: self.IDLE, left_down: self.IDLE}
+                self.IDLE : {space_down : self.IDLE, time_out: self.SLEEP, right_down: self.RUN, left_down: self.RUN, right_up: self.RUN, left_up: self.RUN},
+                self.RUN : {space_down : self.RUN, right_up: self.IDLE, left_up: self.IDLE, right_down: self.IDLE, left_down: self.IDLE}
             }
         )
 
@@ -138,3 +144,7 @@ class Boy:
 
     def draw(self):
         self.state_machine.draw()
+
+    def fire_ball(self):
+        ball = Ball(self.x, self.y, self.face_dir * 10) # 속도는 face_dir * 10
+        game_world.add_object(ball, 1)
