@@ -2,7 +2,8 @@
 
 # world[0] : 0 layer
 # world[1] : 1 layer
-world = [[], []] # 게임 내 객체들을 담는 리스트
+# world[2] : 2 layer
+world = [[], [], []] # 게임 내 객체들을 담는 리스트
 
 def add_object(o, depth = 0):
     world[depth].append(o)
